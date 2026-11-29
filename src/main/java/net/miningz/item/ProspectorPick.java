@@ -2,6 +2,7 @@ package net.miningz.item;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.block.BlockState;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
@@ -9,13 +10,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.miningz.access.ClientPlayerEntityAccess;
 import net.miningz.init.TagInit;
-import net.miningz.network.MiningServerPacket;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,9 +64,17 @@ public class ProspectorPick extends Item {
                 }
             }
         }
-        MiningServerPacket.writeS2CProspectorPacket(serverPlayerEntity, blockPos, blockIds);
-        context.getStack().damage(1, serverPlayerEntity, LivingEntity.getSlotForHand(context.getHand()));
-        return ActionResult.CONSUME;
+        if (world.isClient() && context.getPlayer() instanceof ClientPlayerEntity clientPlayerEntity) {
+            ((ClientPlayerEntityAccess) clientPlayerEntity).miningZ$setProspectorBlocks(blockIds);
+            BlockSoundGroup blockSoundGroup = context.getWorld().getBlockState(blockPos).getSoundGroup();
+
+            context.getWorld().playSound(clientPlayerEntity, blockPos, blockSoundGroup.getHitSound(), SoundCategory.BLOCKS, (blockSoundGroup.getVolume() + 1.0F) / 6.0F,
+                    blockSoundGroup.getPitch() * 0.5F);
+        }
+        if (!world.isClient()) {
+            context.getStack().damage(1, context.getPlayer(), EquipmentSlot.MAINHAND);
+        }
+        return ActionResult.success(world.isClient());
     }
 
     @Override
