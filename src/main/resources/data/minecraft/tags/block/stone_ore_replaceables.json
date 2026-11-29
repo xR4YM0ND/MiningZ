@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:calcite",
+    {
+      "id": "meadow:limestone",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:travertine",
+      "required": false
+    },
+    {
+      "id": "alpinewhispers:alpine_gneiss",
+      "required": false
+    }
+  ]
+}

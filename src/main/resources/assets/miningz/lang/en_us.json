@@ -19,6 +19,7 @@
   "text.autoconfig.miningz.title": "MiningZ Config",
   "text.autoconfig.miningz.option.prospectorX": "Prospector text position X axis",
   "text.autoconfig.miningz.option.prospectorY": "Prospector text position Y axis",
+  "text.autoconfig.miningz.option.underleveledMiningSpeed": "Underleveled tool mining speed multiplier",
 
   "tag.block.miningz.prospector_blocks": "Prospector Blocks"
 }

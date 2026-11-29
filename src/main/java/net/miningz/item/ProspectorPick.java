@@ -1,23 +1,21 @@
 package net.miningz.item;
 
-import net.fabricmc.fabric.api.tag.convention.v1.ConventionalBlockTags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.registry.Registries;
-import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.sound.SoundCategory;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.miningz.access.ClientPlayerEntityAccess;
 import net.miningz.init.TagInit;
+import net.miningz.network.MiningServerPacket;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +32,12 @@ public class ProspectorPick extends Item {
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
+        if (world.isClient()) {
+            return ActionResult.SUCCESS;
+        }
+        if (!(context.getPlayer() instanceof ServerPlayerEntity serverPlayerEntity)) {
+            return ActionResult.PASS;
+        }
         BlockPos blockPos = context.getBlockPos();
 
         List<Identifier> blockIds = new ArrayList<>();
@@ -46,11 +50,10 @@ public class ProspectorPick extends Item {
                         case EAST, WEST -> blockPos.offset(direction, k).add(0, u, i);
                         case UP, DOWN -> blockPos.offset(direction, k).add(i, 0, u);
                     };
+                    BlockState checkState = world.getBlockState(checkPos);
 
-                    if (world.getBlockState(checkPos).isIn(ConventionalBlockTags.ORES) ||
-                            world.getBlockState(checkPos).isIn(TagInit.PROSPECTOR_BLOCKS)) {
-
-                        Identifier id = Registries.BLOCK.getId(world.getBlockState(checkPos).getBlock());
+                    if (checkState.isIn(ConventionalBlockTags.ORES) || checkState.isIn(TagInit.PROSPECTOR_BLOCKS)) {
+                        Identifier id = Registries.BLOCK.getId(checkState.getBlock());
                         if (!blockIds.contains(id)) {
                             blockIds.add(id);
                         }
@@ -58,17 +61,9 @@ public class ProspectorPick extends Item {
                 }
             }
         }
-        if (world.isClient() && context.getPlayer() instanceof ClientPlayerEntity clientPlayerEntity) {
-            ((ClientPlayerEntityAccess) clientPlayerEntity).miningZ$setProspectorBlocks(blockIds);
-            BlockSoundGroup blockSoundGroup = context.getWorld().getBlockState(blockPos).getSoundGroup();
-
-            context.getWorld().playSound(clientPlayerEntity, blockPos, blockSoundGroup.getHitSound(), SoundCategory.BLOCKS, (blockSoundGroup.getVolume() + 1.0F) / 6.0F,
-                    blockSoundGroup.getPitch() * 0.5F);
-        }
-        if (!world.isClient()) {
-            context.getStack().damage(1, context.getPlayer(), EquipmentSlot.MAINHAND);
-        }
-        return ActionResult.success(world.isClient());
+        MiningServerPacket.writeS2CProspectorPacket(serverPlayerEntity, blockPos, blockIds);
+        context.getStack().damage(1, serverPlayerEntity, LivingEntity.getSlotForHand(context.getHand()));
+        return ActionResult.CONSUME;
     }
 
     @Override

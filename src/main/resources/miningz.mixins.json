@@ -5,11 +5,12 @@
   "plugin": "net.miningz.mixin.MiningzMixinPlugin",
   "mixins": [
     "ItemMixin",
-    "NoiseChunkGeneratorMixin"
+    "NoiseChunkGeneratorMixin",
+    "PlayerEntityMixin",
+    "client.ExperienceDroppingBlockMixin"
   ],
   "client": [
     "client.ClientPlayerEntityMixin",
-    "client.MiningToolItemMixin",
     "client.TooltipUtilMixin"
   ],
   "injectors": {

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:smooth_basalt",
+    "minecraft:blackstone",
+    {
+      "id": "hearth_and_timber:groutless_rubblestone",
+      "required": false
+    }
+  ]
+}

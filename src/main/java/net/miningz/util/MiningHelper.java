@@ -14,8 +14,7 @@ public class MiningHelper {
     }
 
     public static boolean hasRequirement(Block block) {
-        int blockId = Registries.BLOCK.getRawId(block);
-        return MiningMain.BLOCK_LEVEL_MAP.containsKey(blockId);
+        return getBlockLevel(block) >= 0;
     }
 
     public static boolean hasRequiredItemLevel(ItemStack item, BlockState blockState) {
@@ -23,15 +22,9 @@ public class MiningHelper {
     }
 
     public static boolean hasRequiredItemLevel(Item item, Block block) {
-        int blockId = Registries.BLOCK.getRawId(block);
-        if (MiningMain.BLOCK_LEVEL_MAP.containsKey(blockId)) {
-            int itemId = Registries.ITEM.getRawId(item);
-            if (MiningMain.ITEM_LEVEL_MAP.containsKey(itemId)) {
-                int itemLevel = MiningMain.ITEM_LEVEL_MAP.get(itemId);
-                int blockLevel = MiningMain.BLOCK_LEVEL_MAP.get(blockId);
-                return itemLevel >= blockLevel;
-            }
-            return false;
+        int blockLevel = getBlockLevel(block);
+        if (blockLevel >= 0) {
+            return getItemLevel(item) >= blockLevel;
         }
         return true;
     }
@@ -41,11 +34,7 @@ public class MiningHelper {
     }
 
     public static int getBlockLevel(Block block) {
-        int itemId = Registries.BLOCK.getRawId(block);
-        if (MiningMain.BLOCK_LEVEL_MAP.containsKey(itemId)) {
-            return MiningMain.BLOCK_LEVEL_MAP.get(itemId);
-        }
-        return -1;
+        return MiningMain.BLOCK_LEVEL_MAP.getOrDefault(Registries.BLOCK.getRawId(block), -1);
     }
 
     public static int getItemLevel(ItemStack itemStack) {
@@ -53,10 +42,6 @@ public class MiningHelper {
     }
 
     public static int getItemLevel(Item item) {
-        int itemId = Registries.ITEM.getRawId(item);
-        if (MiningMain.ITEM_LEVEL_MAP.containsKey(itemId)) {
-            return MiningMain.ITEM_LEVEL_MAP.get(itemId);
-        }
-        return -1;
+        return MiningMain.ITEM_LEVEL_MAP.getOrDefault(Registries.ITEM.getRawId(item), -1);
     }
 }
